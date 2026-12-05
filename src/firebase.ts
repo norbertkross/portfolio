@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore } from "firebase/firestore/lite";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -10,8 +10,10 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+export function getDb() {
+  if (!firebaseConfig.projectId || !firebaseConfig.apiKey || !firebaseConfig.appId) {
+    throw new Error("Missing Firebase web configuration. Set VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_API_KEY, and VITE_FIREBASE_APP_ID before starting or building the site.");
+  }
 
-export { db };
-
+  return getFirestore(initializeApp(firebaseConfig));
+}

@@ -1,12 +1,14 @@
 import {
   collection,
+  doc,
+  getDoc,
   getDocs,
   addDoc,
   query,
   where,
   limit,
-} from "firebase/firestore";
-import { db } from "./firebase";
+} from "firebase/firestore/lite";
+import { getDb } from "./firebase";
 import { Blog } from "./pages/blogs/types";
 
 function formatFirestoreDate(value: unknown): string | undefined {
@@ -36,11 +38,9 @@ interface Quote {
   service: string;
 }
 
-const messageCollection = collection(db, "customer-quotes");
-
 export const UserService = {
   async getQuoteMessages(): Promise<Quote[]> {
-    const snapshot = await getDocs(messageCollection);
+    const snapshot = await getDocs(collection(getDb(), "customer-quotes"));
     return snapshot.docs.map((doc) => ({
       id: doc.id,
       email: doc.data().email,
@@ -53,12 +53,10 @@ export const UserService = {
   },
 
   async addQuote(quote: Omit<Quote, "id">): Promise<string> {
-    const docRef = await addDoc(messageCollection, quote);
+    const docRef = await addDoc(collection(getDb(), "customer-quotes"), quote);
     return docRef.id;
   },
 };
-
-const blogsCollection = collection(db, "blogs");
 
 function toBlog(docId: string, data: Record<string, unknown>): Blog {
   // Never let the document body override the Firestore document id.
@@ -106,48 +104,24 @@ function toBlog(docId: string, data: Record<string, unknown>): Blog {
 
 export const BlogService = {
   async getBlogs(): Promise<Blog[]> {
-    const snapshot = await getDocs(blogsCollection);
-    return snapshot.docs.map((doc) => {
-      const data = (doc.data() ?? {}) as Record<string, unknown>;
-      return toBlog(doc.id, data);
-    });
+    const snapshot = await getDocs(collection(getDb(), "blogs"));
+    return snapshot.docs.map((post) => toBlog(post.id, post.data()));
   },
 
-  // Fix: Accept id parameter and use it in doc()
-  async getBlogById(id: string): Promise<Blog | undefined> {
-    if (!id || typeof id !== "string") {
-      return undefined;
-    }
-
-    try {
-      // Query for blogs where the "id" field matches the provided id and take the first
-      const q = query(blogsCollection, where("id", "==", id), limit(1));
-      const snapshot = await getDocs(q);
-      if (snapshot.empty) {
-        return undefined;
-      }
-      const firstDoc = snapshot.docs[0];
-      const data = (firstDoc.data() ?? {}) as Record<string, unknown>;
-      return toBlog(firstDoc.id, data);
-    } catch (error) {
-      console.error(error);
-      return undefined;
-    }
-  },
-
-
-
-  /**
-   * Resolve a blog by either Firestore document id (preferred) or by slug.
-   * This makes direct `/blogs/{id}` loads work even if `{id}` is actually a slug.
-   */
   async getBlogByIdentifier(identifier: string): Promise<Blog | undefined> {
-    const cleanId = identifier;
+    const id = identifier.trim();
+    if (!id) return undefined;
 
-    // 1. Try by Document ID
-    const byDocId = await this.getBlogById(cleanId);
-    if (byDocId) {
-      return byDocId;
+    const blogs = collection(getDb(), "blogs");
+    if (!id.includes("/")) {
+      const post = await getDoc(doc(blogs, id));
+      if (post.exists()) return toBlog(post.id, post.data());
+    }
+
+    for (const field of ["slug", "id"]) {
+      const snapshot = await getDocs(query(blogs, where(field, "==", id), limit(1)));
+      const post = snapshot.docs[0];
+      if (post) return toBlog(post.id, post.data());
     }
 
     return undefined;

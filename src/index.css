@@ -16,3 +16,7 @@
 body {
   font-family: 'Jost', sans-serif;
 }
+
+body:has(dialog[data-project][open]) {
+  overflow: hidden;
+}

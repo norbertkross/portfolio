@@ -31,12 +31,7 @@ const BlogPage = () => {
     // Ensure the reader starts at the top when opening a blog post.
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
-    // Backwards compatibility: if an older link appended a suffix (e.g. "--------remove"),
-    // strip it so we still fetch by the Firestore document id.
-    const rawId = (id || "").trim();
-    const normalizedId = rawId;
-
-    BlogService.getBlogByIdentifier(normalizedId)
+    BlogService.getBlogByIdentifier(id)
       .then((data) => {
         if (cancelled) return;
         setBlog(data);

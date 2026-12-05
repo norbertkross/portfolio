@@ -49,7 +49,7 @@ export default function AppHeader() {
               {/* <img src={Logo} alt="Logo" className=' w-12 h-12' /> */}
               <span className="text-2xl font-semibold">Portfolio</span>
             </Link>
-            <nav className="ml-12 hidden space-x-6 md:flex">
+            <nav aria-label="Main navigation" className="ml-12 hidden space-x-6 md:flex">
               {navItems.map((item) => (
                 <Link
                   key={item.value}
@@ -71,6 +71,9 @@ export default function AppHeader() {
             </nav>
             <div className="md:hidden">
               <button
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="text-gray-600 hover:text-gray-900"
               >

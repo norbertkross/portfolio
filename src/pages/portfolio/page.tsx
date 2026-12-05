@@ -1,10 +1,9 @@
 import Header from "../../components/header";
 import Footer from "../../components/footer";
-import { Mail, Github, Linkedin, MapPin, Briefcase, ExternalLink, Code2, Cpu, Globe } from "lucide-react";
-import { useState, useEffect } from "react";
-import { getProjects, Project } from "../../utils/content";
+import { Mail, Github, Linkedin, MapPin, Briefcase, ExternalLink, Code2, Cpu, FlaskConical, Download } from "lucide-react";
+import { Link } from "react-router-dom";
+import { projects } from "../../utils/content";
 import ProjectCard from "../../components/ProjectCard";
-// import ProfileImg from "../../assets/images/norbert-aberor.png";
 import ProfileImg from "../../assets/images/norbert-aberor.jpeg";
 
 const SkillCategory = ({ title, skills, icon: Icon }: { title: string, skills: string[], icon: React.ElementType }) => (
@@ -25,74 +24,75 @@ const SkillCategory = ({ title, skills, icon: Icon }: { title: string, skills: s
   </div>
 );
 
-const ExperienceItem = ({ company, role, period, description }: { company: string, role: string, period: string, description: string }) => (
+const ExperienceItem = ({ company, role, period, highlights }: { company: string; role: string; period: string; highlights: string[] }) => (
   <div className="relative pl-8 pb-12 last:pb-0 border-l border-neutral-200">
     <div className="absolute left-[-5px] top-1.5 w-[9px] h-[9px] rounded-full bg-neutral-900 border-2 border-white" />
     <div className="flex flex-col gap-1">
       <span className="text-sm font-medium text-neutral-400">{period}</span>
       <h3 className="text-lg font-bold text-neutral-900">{role}</h3>
       <span className="text-neutral-600 font-medium">{company}</span>
-      <p className="mt-2 text-neutral-500 text-sm leading-relaxed">{description}</p>
+      {highlights.map((highlight) => (
+        <p key={highlight} className="mt-2 text-sm leading-relaxed text-neutral-500">{highlight}</p>
+      ))}
     </div>
   </div>
 );
 
+const experience = [
+  {
+    company: "NewRedo",
+    role: "Software Engineer",
+    period: "Dec 2024 – Present",
+    highlights: [
+      "Lead mobile engineering for Watchful Retail and contribute to web products including CV Valet and Love Exploring. Improved a legacy healthcare administration search workflow by 20%.",
+      "Fine-tuned a custom Gemma 4 model with Unsloth and QLoRA for content moderation research. Build LLM evaluations, LangGraph agents, MCP integrations, and reusable pull request review skills.",
+    ],
+  },
+  {
+    company: "Really Great Tech",
+    role: "Flutter Developer",
+    period: "Jan 2024 – Dec 2024",
+    highlights: ["Shipped features and performance improvements for the Mediboard mobile application."],
+  },
+  {
+    company: "Finance Mobile",
+    role: "Flutter Developer",
+    period: "Sep 2022 – Oct 2023",
+    highlights: ["Rebuilt MetaSchool for iOS and Android, built a reusable identity verification package for BillPrompt, and helped deliver TaxQR."],
+  },
+  {
+    company: "Bismuth Technologies",
+    role: "Software Engineer",
+    period: "Sep 2021 – Oct 2022",
+    highlights: ["Rebuilt the company website, contributing to an approximately 70% increase in client engagement. Supported product validation and mentored aspiring developers."],
+  },
+  {
+    company: "Insurerity Digital",
+    role: "Mobile Application Developer",
+    period: "Mar 2021 – Aug 2022",
+    highlights: ["Built and deployed the Twealth mobile app and automated insurance policy creation with Firebase Cloud Functions and scheduled jobs."],
+  },
+];
+
+const skillCategories = [
+  {
+    title: "Mobile & Web",
+    icon: Code2,
+    skills: ["Flutter", "Dart", "React", "Next.js", "TypeScript", "Node.js", "FastAPI", "Firebase", "REST APIs", "Apple Push Notifications (APNs)"],
+  },
+  {
+    title: "AI Engineering",
+    icon: Cpu,
+    skills: ["Python", "LangGraph", "MCP", "LLM evaluations", "OpenAI API", "Unsloth", "QLoRA", "Model quantization"],
+  },
+  {
+    title: "Testing & Releases",
+    icon: FlaskConical,
+    skills: ["Appium", "Playwright", "End-to-end testing", "CI/CD pipelines", "App store releases", "Docker", "PostHog", "Google Analytics"],
+  },
+];
+
 export default function Portfolio() {
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  useEffect(() => {
-    const fetchProjects = async () => {
-      const data = await getProjects();
-      setProjects(data);
-    };
-    fetchProjects();
-  }, []);
-
-  const experiences = [
-    {
-      company: "NewRedo",
-      role: "Software Engineer",
-      period: "Dec 2024 - Present",
-      description: "Building the Watchful mobile application and contributing to the deployment of the RegData webapp. Writing technical blogs and collaborating with team leads to enhance app features."
-    },
-    {
-      company: "Really Great Tech",
-      role: "Flutter Developer",
-      period: "Jan 2024 - Dec 2024",
-      description: "Updated and improved the performance of the Mediboard mobile application, while communicating effectively with team members to implement new features."
-    },
-    {
-      company: "Finance Mobile",
-      role: "Flutter Developer",
-      period: "Sep 2022 - Oct 2023",
-      description: "Recreated the Metaschool mobile app, developed a KYC verification package for Billprompt, and collaborated on the TaxQr mobile application while improving overall app performance."
-    },
-    {
-      company: "Insurerity Digital",
-      role: "Mobile Application Developer",
-      period: "Mar 2021 - Aug 2022",
-      description: "Led the development and deployment of insurance registration platforms. Built the Twealth UI, designed backend schemas, and implemented custom Firebase cloud functions and Cron jobs."
-    }
-  ];
-
-  const skillCategories = [
-    {
-      title: "Languages",
-      icon: Globe,
-      skills: ["Dart", "JavaScript", "TypeScript", "Java", "C++", "PHP", "SQL"]
-    },
-    {
-      title: "Mobile & Frontend",
-      icon: Code2,
-      skills: ["Flutter", "React", "Angular", "Android", "Tailwind CSS", "HTML", "CSS"]
-    },
-    {
-      title: "Backend & Tools",
-      icon: Cpu,
-      skills: ["Node.js", "Express.js", "MongoDB", "MySQL", "REST API", "Firebase", "Git"]
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-neutral-50 flex flex-col">
       <Header />
@@ -112,11 +112,11 @@ export default function Portfolio() {
                 <MapPin className="w-4 h-4" /> Accra, Ghana
               </span>
               <span className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-neutral-200 shadow-sm">
-                <Code2 className="w-4 h-4" /> 4+ Years Exp.
+                <Code2 className="w-4 h-4" /> 5+ Years Exp.
               </span>
             </div>
             <p className="text-xl text-neutral-500 leading-relaxed max-w-2xl mx-auto md:mx-0">
-              I am a Software Engineer specializing in building high-performance mobile and web applications. With expertise in Flutter, React, and Node.js, I focus on creating seamless digital experiences that solve real-world problems.
+              I build mobile apps, web products, and AI tools. I lead mobile engineering for Watchful Retail at NewRedo, where I also work on AI agents, LLM evaluations, and model fine-tuning.
             </p>
             <div className="flex flex-wrap gap-4 mt-10 justify-center md:justify-start">
               <a href="mailto:norbertaberor@gmail.com" className="bg-neutral-900 text-white px-8 py-3 rounded-full font-semibold hover:bg-neutral-800 transition-colors flex items-center gap-2">
@@ -124,10 +124,10 @@ export default function Portfolio() {
               </a>
 
               <div className="flex gap-2">
-                <a href="https://github.com/norbertkross" target="_blank" rel="noopener noreferrer" className="p-3 bg-white rounded-full border border-neutral-200 hover:border-neutral-400 transition-colors" title="GitHub">
+                <a href="https://github.com/norbertkross" target="_blank" rel="noopener noreferrer" className="p-3 bg-white rounded-full border border-neutral-200 hover:border-neutral-400 transition-colors" aria-label="GitHub" title="GitHub">
                   <Github className="w-5 h-5 text-neutral-700" />
                 </a>
-                <a href="https://gh.linkedin.com/in/norbert-aberor-a75996162" target="_blank" rel="noopener noreferrer" className="p-3 bg-white rounded-full border border-neutral-200 hover:border-neutral-400 transition-colors" title="LinkedIn">
+                <a href="https://www.linkedin.com/in/norbert-aberor/" target="_blank" rel="noopener noreferrer" className="p-3 bg-white rounded-full border border-neutral-200 hover:border-neutral-400 transition-colors" aria-label="LinkedIn" title="LinkedIn">
                   <Linkedin className="w-5 h-5 text-neutral-700" />
                 </a>
               </div>
@@ -142,15 +142,6 @@ export default function Portfolio() {
               className="relative z-10 w-full h-full object-cover rounded-3xl shadow-xl border-4 border-white"
             />
           </div>
-          {/* <div className="flex-shrink-0 h-[400px] w-[288px] md:h-[80vh] md:w-[320px] relative">
-            <div className="absolute inset-0 rounded-3xl rotate-3"></div>
-            <img
-              src={ProfileImg}
-              alt="Norbert Aberor"
-              className="relative z-10 w-full h-full object-contain"
-            />
-          </div> */}
-
         </section>
 
         {/* Arsenal / Skills Section */}
@@ -172,12 +163,12 @@ export default function Portfolio() {
             <div className="md:col-span-1">
               <h2 className="text-3xl font-bold text-neutral-900 mb-4">Experience</h2>
               <p className="text-neutral-500 leading-relaxed">
-                A track record of delivering high-quality mobile and web solutions across various industries, from innovative startups to established tech companies.
+                5+ years across mobile, web, and AI engineering.
               </p>
             </div>
             <div className="md:col-span-2">
-              {experiences.map((exp, i) => (
-                <ExperienceItem key={i} {...exp} />
+              {experience.map((exp) => (
+                <ExperienceItem key={exp.company} {...exp} />
               ))}
             </div>
           </div>
@@ -207,11 +198,11 @@ export default function Portfolio() {
           <div className="flex items-end justify-between mb-12">
             <div className="flex flex-col gap-2">
               <h2 className="text-3xl font-bold text-neutral-900">Selected Works</h2>
-              <p className="text-neutral-500">Handpicked projects that showcase my engineering philosophy.</p>
+              <p className="text-neutral-500">Selected mobile and AI projects.</p>
             </div>
-            <a href="/works" className="text-sm font-bold text-neutral-900 hover:underline flex items-center gap-2">
-              View all works <ExternalLink className="w-3 h-3" />
-            </a>
+            <Link to="/works" className="text-sm font-bold text-neutral-900 hover:underline flex items-center gap-2">
+              View all works <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </Link>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {projects.slice(0, 3).map((project) => (
@@ -221,17 +212,20 @@ export default function Portfolio() {
         </section>
 
         {/* Final CTA */}
-        <section className="bg-neutral-900 rounded-3xl p-12 text-center text-white">
+        <section className="bg-neutral-900 rounded-3xl p-6 sm:p-12 text-center text-white">
           <h2 className="text-4xl font-bold mb-6 italic tracking-tight">Let's build something intelligent together.</h2>
           <p className="text-neutral-400 mb-10 max-w-lg mx-auto">
-            Currently open to senior-level opportunities and high-impact collaborations.
+            Open to software engineering roles and collaborations across mobile, web, and AI.
           </p>
-          <div className="flex flex-col md:flex-row gap-4 justify-center items-center">
-            <a href="mailto:norbertaberor@gmail.com" className="inline-block bg-white text-neutral-900 px-10 py-4 rounded-full font-bold hover:bg-neutral-100 transition-colors">
+          <div className="flex flex-col md:flex-row flex-wrap gap-4 justify-center items-center">
+            <a href="mailto:norbertaberor@gmail.com" className="inline-block bg-white text-neutral-900 px-6 lg:px-10 py-4 rounded-full font-bold hover:bg-neutral-100 transition-colors">
               Start a Conversation
             </a>
-            <a href="tel:+233557340556" className="inline-block bg-white text-neutral-900 px-10 py-4 rounded-full font-bold hover:bg-neutral-100 transition-colors">
+            <a href="tel:+233557340556" className="inline-block bg-white text-neutral-900 px-6 lg:px-10 py-4 rounded-full font-bold hover:bg-neutral-100 transition-colors">
               +233 557 340 556
+            </a>
+            <a href={`${import.meta.env.BASE_URL}Norbert_Aberor_Resume.pdf`} download className="inline-flex items-center justify-center gap-2 bg-white text-neutral-900 px-6 lg:px-10 py-4 rounded-full font-bold hover:bg-neutral-100 transition-colors">
+              <Download className="h-4 w-4" aria-hidden="true" /> Download résumé
             </a>
           </div>
         </section>
